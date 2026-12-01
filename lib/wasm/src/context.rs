@@ -59,6 +59,16 @@ pub struct JsRdfFusionContext {
     pub(crate) metrics: JsExplainConfig,
 }
 
+impl JsRdfFusionContext {
+    pub fn inner(&self) -> &RdfFusionContext {
+        &self.inner
+    }
+
+    pub fn into_inner(self) -> RdfFusionContext {
+        self.inner
+    }
+}
+
 /// Defines the configuration options for the RDF Fusion engine.
 #[wasm_bindgen]
 #[derive(Clone, Copy)]
