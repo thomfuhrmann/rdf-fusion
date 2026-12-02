@@ -18,7 +18,7 @@ rdf-fusion.workspace = true
 datafusion.workspace = true
 url.workspace = true
 console_error_panic_hook.workspace = true
-object_store = { workspace = true, features = ["http"] }
+object_store = { workspace = true, features = ["http-base", "reqwest", "ring"] }
 bytes = { workspace = true }
 async-trait.workspace = true
 futures.workspace = true
