@@ -66,11 +66,6 @@ impl<TUDFImpl: ScalarUDFImpl + 'static> ScalarUDFImpl for RenamedScalarUdfImpl<T
         self.inner.return_field_from_args(args)
     }
 
-    fn is_nullable(&self, args: &[Expr], schema: &dyn ExprSchema) -> bool {
-        #[allow(deprecated)]
-        self.inner.is_nullable(args, schema)
-    }
-
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> DFResult<ColumnarValue> {
         self.inner.invoke_with_args(args)
     }
