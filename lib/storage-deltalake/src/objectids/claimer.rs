@@ -58,7 +58,7 @@ impl DeltaObjectIdClaimer {
 #[async_trait]
 impl ObjectIdClaimer for DeltaObjectIdClaimer {
     async fn claim_next_range(&self) -> Result<(i64, i64), LocalObjectIdError> {
-        let object_store = self.log_store.object_store(None);
+        let object_store = self.log_store.object_store();
 
         let mut retries = 0;
         loop {

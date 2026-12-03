@@ -2,7 +2,6 @@ use crate::error::DeltaQuadsStorageError;
 use datafusion::arrow::datatypes::SchemaRef;
 use datafusion::common::config::TableParquetOptions;
 use deltalake::DeltaTable;
-use deltalake::TableProperty::DataSkippingNumIndexedCols;
 use deltalake::datafile::writer::ArrowWriterOptions;
 use deltalake::datafile::{DeltaWriterProperties, WriterStatsConfig};
 use deltalake::operations::write::writer::{DeltaWriter, WriterConfig};
@@ -28,7 +27,7 @@ pub(crate) fn create_delta_writer(
     let table_properties = table_state.table_config();
 
     let writer_stats_config = WriterStatsConfig::new(
-        DataSkippingNumIndexedCols::NumColumns(table_properties.num_indexed_cols()),
+        table_properties.num_indexed_cols(),
         table_properties
             .data_skipping_stats_columns
             .as_ref()
