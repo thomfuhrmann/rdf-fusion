@@ -2,6 +2,9 @@ use crate::error::DeltaQuadsStorageError;
 use datafusion::arrow::datatypes::SchemaRef;
 use datafusion::common::config::TableParquetOptions;
 use deltalake::DeltaTable;
+use deltalake::TableProperty::DataSkippingNumIndexedCols;
+use deltalake::datafile::writer::ArrowWriterOptions;
+use deltalake::datafile::{DeltaWriterProperties, WriterStatsConfig};
 use deltalake::operations::write::writer::{DeltaWriter, WriterConfig};
 use deltalake::table::config::TablePropertiesExt;
 use rdf_fusion_storage_parquet::RdfParquetWriterOptions;
@@ -23,17 +26,23 @@ pub(crate) fn create_delta_writer(
 
     let table_state = table.snapshot()?;
     let table_properties = table_state.table_config();
-    let config = WriterConfig::new(
-        schema,
-        table_state.metadata().partition_columns().to_vec(),
-        Some(writer_properties),
-        Some(table_properties.target_file_size()),
-        None,
-        table_properties.num_indexed_cols(),
+
+    let writer_stats_config = WriterStatsConfig::new(
+        DataSkippingNumIndexedCols::NumColumns(table_properties.num_indexed_cols()),
         table_properties
             .data_skipping_stats_columns
             .as_ref()
             .map(|c| c.iter().map(|c| c.to_string()).collect()),
+    );
+
+    let delta_writer_props = DeltaWriterProperties::default()
+        .with_target_file_size(Some(table_properties.target_file_size()))
+        .with_stats_config(writer_stats_config);
+
+    let config = WriterConfig::new(
+        schema,
+        table_state.metadata().partition_columns().to_vec(),
+        delta_writer_props,
     );
     Ok(DeltaWriter::new(table.object_store(), config))
 }
