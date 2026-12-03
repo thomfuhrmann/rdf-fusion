@@ -1,5 +1,4 @@
 use datafusion::arrow::datatypes::{DataType, FieldRef};
-use datafusion::common::ExprSchema;
 use datafusion::logical_expr::interval_arithmetic::Interval;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::sort_properties::{ExprProperties, SortProperties};

@@ -22,7 +22,7 @@ pub fn estimate_scan_statistics(
     let mut column_null_counts = vec![0i64; num_columns];
     let mut has_null_stats = false;
 
-    let offset_index = parquet_meta.offset_index();
+    let page_index = parquet_meta.page_index();
 
     for (i, rg) in parquet_meta.row_groups().iter().enumerate() {
         let access = &access_plan.inner()[i];
@@ -30,7 +30,6 @@ pub fn estimate_scan_statistics(
             continue;
         }
 
-        let rg_offset_index = offset_index.map(|oi| &oi[i]);
         let mut rg_scanned_bytes = 0i64;
 
         for (leaf_idx, col) in rg.columns().iter().enumerate() {
@@ -48,8 +47,9 @@ pub fn estimate_scan_statistics(
             let col_bytes = match access {
                 RowGroupAccess::Scan => col.compressed_size(),
                 RowGroupAccess::Selection(selection) => {
-                    if let Some(col_offsets) =
-                        rg_offset_index.and_then(|oi| oi.get(leaf_idx))
+                    if let Some(col_offsets) = page_index
+                        .map(|idx| idx.offset_index(i, leaf_idx))
+                        .flatten()
                     {
                         // Map row selection to page index
                         let mut selected_bytes = 0i64;

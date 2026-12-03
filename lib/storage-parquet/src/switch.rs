@@ -649,8 +649,7 @@ fn count_rows_and_pages(
     for (rg_idx, row_group) in metadata.row_groups().iter().enumerate() {
         rows += usize::try_from(row_group.num_rows()).unwrap_or(0);
         let num_pages = leaf
-            .and_then(|leaf| metadata.offset_index()?.get(rg_idx)?.get(leaf))
-            .map(|offset_index| offset_index.page_locations().len())
+            .and_then(|leaf| metadata.page_index()?.num_data_pages(rg_idx, leaf))
             .filter(|num_pages| *num_pages > 0);
         pages += num_pages.unwrap_or(1);
     }

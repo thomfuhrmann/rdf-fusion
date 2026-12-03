@@ -4,6 +4,7 @@ use chrono::DateTime;
 use futures::channel::oneshot;
 use futures::stream::BoxStream;
 use js_sys::futures::JsFuture;
+use object_store::Extensions;
 use object_store::{
     CopyOptions, GetOptions, GetResult, GetResultPayload, ListResult, MultipartUpload,
     ObjectMeta, ObjectStore, PutMode, PutMultipartOptions, PutOptions, PutPayload,
@@ -157,6 +158,7 @@ impl ObjectStore for IndexedDbObjectStore {
             let _ = tx.send(res.map(|_| PutResult {
                 e_tag: None,
                 version: None,
+                extensions: Extensions::default(),
             }));
         });
 
@@ -250,6 +252,7 @@ impl ObjectStore for IndexedDbObjectStore {
             },
             range,
             attributes: Default::default(),
+            extensions: Extensions::default(),
         })
     }
 

@@ -297,10 +297,6 @@ impl ExecutionPlan for ParquetQuadScanExec {
         self.inner.child_stats_requests(partition)
     }
 
-    fn supports_limit_pushdown(&self) -> bool {
-        self.inner.supports_limit_pushdown()
-    }
-
     fn with_fetch(&self, limit: Option<usize>) -> Option<Arc<dyn ExecutionPlan>> {
         let inner = self.inner.with_fetch(limit)?;
         self.wrap_inner(inner).map(|p| p as Arc<dyn ExecutionPlan>)
@@ -425,9 +421,9 @@ impl ExecutionPlan for ParquetQuadScanExec {
 
     fn with_preserve_order(
         &self,
-        preserve_order: bool,
+        _preserve_order: bool,
     ) -> Option<Arc<dyn ExecutionPlan>> {
-        let new_inner = self.inner.with_preserve_order(preserve_order)?;
+        let new_inner = Arc::clone(&self.inner);
         self.wrap_inner(new_inner)
             .map(|p| p as Arc<dyn ExecutionPlan>)
     }
